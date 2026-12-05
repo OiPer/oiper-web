@@ -6,6 +6,7 @@ import '@/styles/theme.css'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/features/auth/auth-context'
+import { PaymentLinkCheckout } from '@/features/billing/payment-link-checkout'
 import { DetectOSScript } from '@/features/download/download-button'
 import { EmailClickReporter } from '@/features/notifications/email-click-reporter'
 import { ServiceWorker } from '@/features/pwa/service-worker'
@@ -132,6 +133,7 @@ export default function Layout({ children }: PropsWithChildren) {
 
               <ServiceWorker />
               <EmailClickReporter />
+              <PaymentLinkCheckout />
               <Toaster richColors />
             </AuthProvider>
           </QueryProvider>
