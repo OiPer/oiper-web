@@ -70,14 +70,10 @@ export default function DesktopAuthPage() {
     hasNavigatedRef.current = true
     setState({ status: 'continuing' })
 
-    const continueUrl = joinUrl(
-      env.SERVER_URL,
-      '/v1/connect/desktop/continue',
-      {
-        requestId,
-        callbackUrl: '/',
-      }
-    )
+    const continueUrl = joinUrl(env.SERVER_URL, '/v1/auth/desktop/continue', {
+      requestId,
+      callbackUrl: '/',
+    })
     window.location.replace(continueUrl)
   }, [
     requestId,
