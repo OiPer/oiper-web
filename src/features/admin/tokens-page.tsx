@@ -44,7 +44,7 @@ import type { components } from '@/lib/api/schema'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
-import { Copy, Plus } from 'lucide-react'
+import { Copy, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -165,7 +165,10 @@ function CreateTokenDialog() {
             </DialogFooter>
           </>
         ) : (
-          <form onSubmit={handleSubmit} className="grid gap-5">
+          <form
+            onSubmit={handleSubmit}
+            className="grid gap-5 [&_[data-slot=native-select-wrapper]]:w-full"
+          >
             <DialogHeader>
               <DialogTitle>New API token</DialogTitle>
               <DialogDescription>
@@ -271,8 +274,15 @@ function RevokeTokenButton(props: { apiToken: ApiToken }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm" disabled={revokeMutation.isPending}>
-          Revoke
+        <Button
+          variant="outline"
+          size="sm"
+          className="max-md:px-2"
+          aria-label={`Revoke ${props.apiToken.name}`}
+          disabled={revokeMutation.isPending}
+        >
+          <X className="md:hidden" />
+          <span className="max-md:hidden">Revoke</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -322,8 +332,8 @@ export function AdminTokensPage() {
               <TableRow>
                 <TableHead className="pl-(--x-padding)">Name</TableHead>
                 <TableHead>Access</TableHead>
-                <TableHead>Last used</TableHead>
-                <TableHead>Expires</TableHead>
+                <TableHead className="max-md:hidden">Last used</TableHead>
+                <TableHead className="max-md:hidden">Expires</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="pr-(--x-padding)" />
               </TableRow>
@@ -334,26 +344,26 @@ export function AdminTokensPage() {
 
                 return (
                   <TableRow key={apiToken.id}>
-                    <TableCell className="min-w-56 pl-(--x-padding) whitespace-normal">
+                    <TableCell className="min-w-32 pl-(--x-padding) whitespace-normal md:min-w-44">
                       <div className="font-medium">{apiToken.name}</div>
-                      <div className="text-muted-foreground text-xs">
+                      <div className="text-muted-foreground text-xs max-md:wrap-anywhere">
                         <span className="font-mono">{apiToken.tokenHint}</span>,
                         created {formatDate(apiToken.createdAt)}
                         {apiToken.createdByEmail &&
                           ` by ${apiToken.createdByEmail}`}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-normal">
                       {apiToken.scopes
                         .map((scope) => SCOPE_LABELS[scope])
                         .join(', ')}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="max-md:hidden">
                       {apiToken.lastUsedAt
                         ? formatDate(apiToken.lastUsedAt)
                         : 'Never'}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="max-md:hidden">
                       {apiToken.expiresAt
                         ? formatDate(apiToken.expiresAt)
                         : 'Never'}

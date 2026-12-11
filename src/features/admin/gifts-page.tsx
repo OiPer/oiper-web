@@ -45,7 +45,7 @@ import type { components } from '@/lib/api/schema'
 import { formatDate, formatInteger, planDisplayName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
-import { Copy, Download, Gift, Link2, Search } from 'lucide-react'
+import { Copy, Download, Gift, Link2, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -83,8 +83,19 @@ function errorMessage(error: unknown, fallback: string) {
   )
 }
 
+const claimDayFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+function formatClaimDay(value: string) {
+  return claimDayFormatter.format(new Date(value)).replace(/,/g, '')
+}
+
 function dateInputValue(date: Date) {
-  return date.toISOString().slice(0, 10)
+  return date.toLocaleDateString('en-CA')
 }
 
 function defaultClaimBy() {
@@ -112,11 +123,11 @@ function stateDetail(gift: AdminGift) {
   }
 
   if (gift.state === 'UNCLAIMED' && gift.claimBy) {
-    return `usable until ${formatDate(gift.claimBy)}`
+    return `usable until ${formatClaimDay(gift.claimBy)}`
   }
 
   if (gift.state === 'EXPIRED' && gift.claimBy) {
-    return `on ${formatDate(gift.claimBy)}`
+    return `on ${formatClaimDay(gift.claimBy)}`
   }
 
   return null
@@ -377,8 +388,7 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
             <DialogHeader>
               <DialogTitle>Make gift links</DialogTitle>
               <DialogDescription>
-                Each link gives one account the plan. Send them however you
-                like.
+                Each link can be claimed by one account.
               </DialogDescription>
             </DialogHeader>
 
@@ -605,8 +615,15 @@ function CancelGiftButton(props: { gift: AdminGift }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm" disabled={revokeMutation.isPending}>
-          Cancel
+        <Button
+          variant="outline"
+          size="sm"
+          className="max-md:px-2"
+          aria-label="Cancel gift"
+          disabled={revokeMutation.isPending}
+        >
+          <X className="md:hidden" />
+          <span className="max-md:hidden">Cancel</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -650,12 +667,12 @@ function GiftRow(props: { gift: AdminGift }) {
 
   return (
     <TableRow>
-      <TableCell className="min-w-48 pl-(--x-padding) whitespace-normal">
+      <TableCell className="min-w-28 pl-(--x-padding) whitespace-normal md:min-w-48">
         <div className="font-medium">
           {describeGift(gift.plan, gift.months)}
         </div>
         <div className="text-muted-foreground text-xs">
-          {gift.kind === 'LINK' ? 'Link' : 'Given directly'}, made{' '}
+          {gift.kind === 'LINK' ? 'Link' : 'Given directly'}, created{' '}
           {formatDate(gift.createdAt)}
         </div>
         {gift.message && (
@@ -667,23 +684,28 @@ function GiftRow(props: { gift: AdminGift }) {
           </div>
         )}
       </TableCell>
-      <TableCell className="max-w-64 min-w-40 wrap-anywhere whitespace-normal">
+      <TableCell className="max-w-64 min-w-28 wrap-anywhere whitespace-normal md:min-w-40">
         {gift.claimedByEmail ?? (
           <span className="text-muted-foreground">
             {gift.forEmail ? `Only ${gift.forEmail}` : 'Anyone with the link'}
           </span>
         )}
       </TableCell>
-      <TableCell>
+      <TableCell className="max-md:hidden">
         {gift.campaign ?? <span className="text-muted-foreground">—</span>}
       </TableCell>
-      <TableCell className={cn(!live && 'text-muted-foreground')}>
+      <TableCell
+        className={cn(
+          'max-md:whitespace-normal',
+          !live && 'text-muted-foreground'
+        )}
+      >
         <div>{STATE_LABELS[gift.state]}</div>
         {detail && (
           <div className="text-muted-foreground text-xs">{detail}</div>
         )}
       </TableCell>
-      <TableCell>
+      <TableCell className="max-md:hidden">
         {gift.payingPlan ? (
           planDisplayName(gift.payingPlan)
         ) : (
@@ -774,7 +796,7 @@ export function AdminGiftsPage() {
                 setShown(PAGE_SIZE)
               }}
             >
-              <NativeSelectOption value="">Every status</NativeSelectOption>
+              <NativeSelectOption value="">All statuses</NativeSelectOption>
               {(Object.keys(STATE_LABELS) as GiftState[]).map((key) => (
                 <NativeSelectOption key={key} value={key}>
                   {STATE_LABELS[key]}
@@ -808,9 +830,9 @@ export function AdminGiftsPage() {
                   <TableRow>
                     <TableHead className="pl-(--x-padding)">Gift</TableHead>
                     <TableHead>Person</TableHead>
-                    <TableHead>Campaign</TableHead>
+                    <TableHead className="max-md:hidden">Campaign</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Now paying</TableHead>
+                    <TableHead className="max-md:hidden">Now paying</TableHead>
                     <TableHead className="pr-(--x-padding)" />
                   </TableRow>
                 </TableHeader>
@@ -840,7 +862,9 @@ export function AdminGiftsPage() {
                   gifts.length === data.gifts.length ? data.total : gifts.length
                 )}
                 {data.total > data.gifts.length &&
-                  '. Only the newest 500 are listed, pick a campaign to see older ones'}
+                  (campaign
+                    ? '. Only the newest 500 are listed'
+                    : '. Only the newest 500 are listed, pick a campaign to see older ones')}
               </span>
             </div>
           )}

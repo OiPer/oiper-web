@@ -6,7 +6,7 @@ import { AccountPageHeader } from '@/features/account/components/account-page-he
 import { adminRequest } from '@/features/admin/admin-layout'
 import { ReleaseNotes } from '@/features/changelog/release-notes'
 import { $api } from '@/lib/api/client'
-import { formatPaddedDate } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { ChevronRight, ExternalLink } from 'lucide-react'
 
 export function AdminReleasesPage() {
@@ -32,7 +32,7 @@ export function AdminReleasesPage() {
         <SectionCard className="gap-0 divide-y py-0 sm:py-0">
           {releasesQuery.data.map((release) => (
             <details key={release.id} className="group">
-              <summary className="hover:bg-accent/50 flex cursor-pointer list-none items-center gap-3 px-(--x-padding) py-3 [&::-webkit-details-marker]:hidden">
+              <summary className="hover:bg-accent/50 flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-(--x-padding) py-3 [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-90" />
                 <span className="font-medium whitespace-nowrap">
                   {release.version}
@@ -43,7 +43,7 @@ export function AdminReleasesPage() {
                   </span>
                 )}
                 <span className="text-muted-foreground ml-auto text-sm whitespace-nowrap">
-                  {formatPaddedDate(release.publishedAt)}
+                  {formatDate(release.publishedAt)}
                 </span>
               </summary>
 

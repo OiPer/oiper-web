@@ -381,7 +381,7 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
 
         <div className="px-(--x-padding)">
           <ChartContainer
-            config={{ value: { label: metric, color: 'var(--chart-2)' } }}
+            config={{ value: { label: metric, color: 'var(--chart-1)' } }}
             className="aspect-auto h-72 w-full"
           >
             <LineChart data={trend}>
@@ -399,6 +399,7 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
                 tickLine={false}
                 axisLine={false}
                 width={56}
+                domain={['auto', 'auto']}
                 tickFormatter={(value: number) => numberFormatter.format(value)}
               />
               <ChartTooltip
@@ -427,7 +428,7 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
           title="All metrics"
           description={
             runs[1]
-              ? `Latest run, with the change since ${formatDateTime(runs[1].ranAt)}`
+              ? 'Latest run, with the change since the previous run'
               : 'Latest run'
           }
         />
@@ -436,7 +437,10 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
 
       <SectionCard className="gap-0 py-0 sm:py-0">
         <div className="py-4 sm:py-6">
-          <SectionHeading title="Runs" description="Newest first" />
+          <SectionHeading
+            title="Runs"
+            description="Open a run to see its details or delete it"
+          />
         </div>
         <div className="divide-y border-t">
           {runs.map((run) => (
