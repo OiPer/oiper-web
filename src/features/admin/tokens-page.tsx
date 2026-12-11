@@ -1,7 +1,7 @@
 'use client'
 
 import { Loading } from '@/components/shared/loading'
-import { SectionCard } from '@/components/shared/section-card'
+import { ClientDataTable } from '@/components/shared/table'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,16 +26,14 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AccountPageHeader } from '@/features/account/components/account-page-header'
 import { adminRequest } from '@/features/admin/admin-layout'
 import { useAccountMutation } from '@/features/auth/web-session'
@@ -44,6 +42,7 @@ import type { components } from '@/lib/api/schema'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
+import type { ColumnDef } from '@tanstack/react-table'
 import { Copy, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -129,7 +128,7 @@ function CreateTokenDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="w-fit">
+        <Button>
           <Plus />
           New token
         </Button>
@@ -217,17 +216,18 @@ function CreateTokenDialog() {
 
             <div className="grid gap-2">
               <Label htmlFor="token-expiry">Expires after</Label>
-              <NativeSelect
-                id="token-expiry"
-                value={expiry}
-                onChange={(event) => setExpiry(event.target.value)}
-              >
-                {EXPIRY_OPTIONS.map((option) => (
-                  <NativeSelectOption key={option.value} value={option.value}>
-                    {option.label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <Select value={expiry} onValueChange={setExpiry}>
+                <SelectTrigger id="token-expiry" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXPIRY_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <DialogFooter>
@@ -304,6 +304,80 @@ function RevokeTokenButton(props: { apiToken: ApiToken }) {
   )
 }
 
+const columns: ColumnDef<ApiToken>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Name',
+    meta: { header: 'name', className: 'min-w-40 whitespace-normal' },
+    cell: ({ row }) => {
+      const apiToken = row.original
+
+      return (
+        <div className="grid gap-0.5">
+          <span className="font-medium">{apiToken.name}</span>
+          <span className="text-muted-foreground text-xs max-md:wrap-anywhere">
+            <span className="font-mono">{apiToken.tokenHint}</span>, created{' '}
+            {formatDate(apiToken.createdAt)}
+            {apiToken.createdByEmail && ` by ${apiToken.createdByEmail}`}
+          </span>
+        </div>
+      )
+    },
+  },
+  {
+    id: 'access',
+    accessorFn: (apiToken) =>
+      apiToken.scopes.map((scope) => SCOPE_LABELS[scope]).join(', '),
+    header: 'Access',
+    meta: { header: 'access', className: 'whitespace-normal' },
+  },
+  {
+    id: 'lastUsed',
+    accessorFn: (apiToken) => apiToken.lastUsedAt ?? '',
+    header: 'Last used',
+    enableGlobalFilter: false,
+    meta: { header: 'last used', className: 'max-md:hidden' },
+    cell: ({ row }) =>
+      row.original.lastUsedAt ? formatDate(row.original.lastUsedAt) : 'Never',
+  },
+  {
+    id: 'expires',
+    accessorFn: (apiToken) => apiToken.expiresAt ?? '',
+    header: 'Expires',
+    enableGlobalFilter: false,
+    meta: { header: 'expires', className: 'max-md:hidden' },
+    cell: ({ row }) =>
+      row.original.expiresAt ? formatDate(row.original.expiresAt) : 'Never',
+  },
+  {
+    id: 'status',
+    accessorFn: tokenStatus,
+    header: 'Status',
+    enableGlobalFilter: false,
+    meta: { header: 'status' },
+    cell: ({ row }) => {
+      const status = tokenStatus(row.original)
+
+      return (
+        <span className={cn(status !== 'Active' && 'text-muted-foreground')}>
+          {status}
+        </span>
+      )
+    },
+  },
+  {
+    id: 'actions',
+    header: '',
+    enableHiding: false,
+    enableGlobalFilter: false,
+    meta: { className: 'text-right' },
+    cell: ({ row }) =>
+      tokenStatus(row.original) !== 'Revoked' && (
+        <RevokeTokenButton apiToken={row.original} />
+      ),
+  },
+]
+
 export function AdminTokensPage() {
   const tokensQuery = $api.useQuery('get', '/v1/admin/tokens', adminRequest)
 
@@ -312,80 +386,23 @@ export function AdminTokensPage() {
       id="tokens"
       title="API tokens"
       description="Tokens let CI jobs and scripts save releases and upload benchmarks"
+      action={<CreateTokenDialog />}
     >
-      <CreateTokenDialog />
-
       {tokensQuery.isPending && <Skeleton className="h-48 w-full" />}
 
       {tokensQuery.error && (
         <p className="text-destructive text-sm">Couldn&apos;t load tokens</p>
       )}
 
-      {tokensQuery.data?.length === 0 && (
-        <p className="text-muted-foreground text-sm">No tokens yet</p>
-      )}
-
-      {tokensQuery.data && tokensQuery.data.length > 0 && (
-        <SectionCard className="overflow-x-auto py-0 sm:py-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-(--x-padding)">Name</TableHead>
-                <TableHead>Access</TableHead>
-                <TableHead className="max-md:hidden">Last used</TableHead>
-                <TableHead className="max-md:hidden">Expires</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="pr-(--x-padding)" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {tokensQuery.data.map((apiToken) => {
-                const status = tokenStatus(apiToken)
-
-                return (
-                  <TableRow key={apiToken.id}>
-                    <TableCell className="min-w-32 pl-(--x-padding) whitespace-normal md:min-w-44">
-                      <div className="font-medium">{apiToken.name}</div>
-                      <div className="text-muted-foreground text-xs max-md:wrap-anywhere">
-                        <span className="font-mono">{apiToken.tokenHint}</span>,
-                        created {formatDate(apiToken.createdAt)}
-                        {apiToken.createdByEmail &&
-                          ` by ${apiToken.createdByEmail}`}
-                      </div>
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {apiToken.scopes
-                        .map((scope) => SCOPE_LABELS[scope])
-                        .join(', ')}
-                    </TableCell>
-                    <TableCell className="max-md:hidden">
-                      {apiToken.lastUsedAt
-                        ? formatDate(apiToken.lastUsedAt)
-                        : 'Never'}
-                    </TableCell>
-                    <TableCell className="max-md:hidden">
-                      {apiToken.expiresAt
-                        ? formatDate(apiToken.expiresAt)
-                        : 'Never'}
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        status !== 'Active' && 'text-muted-foreground'
-                      )}
-                    >
-                      {status}
-                    </TableCell>
-                    <TableCell className="pr-(--x-padding) text-right">
-                      {status !== 'Revoked' && (
-                        <RevokeTokenButton apiToken={apiToken} />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </SectionCard>
+      {tokensQuery.data && (
+        <ClientDataTable
+          columns={columns}
+          data={tokensQuery.data}
+          toolbarClassName="pt-0"
+          searchInputClassName="sm:max-w-72"
+          paginationClassName="pb-0"
+          tableWrapperClassName="bg-card overflow-hidden rounded-xl"
+        />
       )}
     </AccountPageHeader>
   )

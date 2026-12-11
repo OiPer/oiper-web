@@ -13852,7 +13852,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -13892,7 +13892,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -13932,7 +13932,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -13972,7 +13972,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14012,7 +14012,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14052,7 +14052,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14092,7 +14092,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14175,7 +14175,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14215,7 +14215,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14255,7 +14255,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14295,7 +14295,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14335,7 +14335,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14375,7 +14375,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14415,328 +14415,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/gifts/give": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    "x-csrf-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["GiveGiftBody"];
-                };
-            };
-            responses: {
-                /** @description Gives a gift straight to an existing account */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["GivenGift"];
-                    };
-                };
-                /** @description Bad request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Internal server error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
-                                message: string;
-                                details?: unknown;
-                            };
-                            requestId: components["schemas"]["RequestId"];
-                        };
-                    };
-                };
-                /** @description Upstream provider request failed */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            error: {
-                                /** @enum {string} */
-                                type: "VALIDATION";
-                                /** @enum {string} */
-                                code: "VALIDATION_REQUEST_INVALID";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "CORE";
-                                /** @enum {string} */
-                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "USER";
-                                /** @enum {string} */
-                                code: "USER_ACCOUNT_NOT_FOUND";
-                                message: string;
-                                details?: unknown;
-                            } | {
-                                /** @enum {string} */
-                                type: "GIFT";
-                                /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14815,7 +14494,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14855,7 +14534,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14895,7 +14574,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14935,7 +14614,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -14975,7 +14654,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -15015,7 +14694,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -15055,7 +14734,7 @@ export interface paths {
                                 /** @enum {string} */
                                 type: "GIFT";
                                 /** @enum {string} */
-                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                code: "GIFT_NOT_FOUND";
                                 message: string;
                                 details?: unknown;
                             };
@@ -15794,9 +15473,8 @@ export interface components {
             deleted: true;
         };
         AdminGiftList: {
-            /** @description Newest first, at most 500 */
+            /** @description Newest first */
             gifts: components["schemas"]["AdminGift"][];
-            total: number;
             summary: {
                 unclaimed: number;
                 inUse: number;
@@ -15848,10 +15526,7 @@ export interface components {
             plan: "PRO" | "MAX";
             months: number;
             count: number;
-            /**
-             * Format: email
-             * @description Locks a single link to this email
-             */
+            /** @description Locks a single link to this email */
             forEmail: string | null;
             message: string | null;
             campaign: string | null;
@@ -15860,24 +15535,6 @@ export interface components {
              * @description Last day a link can be claimed. Defaults to 12 months
              */
             claimBy: string | null;
-        };
-        GivenGift: {
-            email: string;
-            /** @enum {string} */
-            plan: "PRO" | "MAX";
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-        };
-        GiveGiftBody: {
-            /** Format: email */
-            email: string;
-            /** @enum {string} */
-            plan: "PRO" | "MAX";
-            months: number;
-            message: string | null;
-            campaign: string | null;
         };
     };
     responses: never;

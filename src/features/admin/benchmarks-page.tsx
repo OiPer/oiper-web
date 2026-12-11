@@ -1,6 +1,7 @@
 'use client'
 
 import { SectionCard, SectionHeading } from '@/components/shared/section-card'
+import { ClientDataTable } from '@/components/shared/table'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,16 +20,14 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AccountPageHeader } from '@/features/account/components/account-page-header'
 import { adminRequest } from '@/features/admin/admin-layout'
 import { useAccountMutation } from '@/features/auth/web-session'
@@ -38,6 +37,7 @@ import type { components } from '@/lib/api/schema'
 import { env } from '@/lib/env'
 import { formatDateTime } from '@/lib/format'
 import { useQueryClient } from '@tanstack/react-query'
+import type { ColumnDef } from '@tanstack/react-table'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import {
@@ -88,62 +88,71 @@ function UploadExample() {
   )
 }
 
+type ScenarioRow = BenchmarkRun['results'][number] & {
+  previous: Record<string, number> | undefined
+}
+
 function LatestRunTable(props: {
   latest: BenchmarkRun
   previous: BenchmarkRun | undefined
   metrics: string[]
 }) {
+  const rows: ScenarioRow[] = props.latest.results.map((result) => ({
+    ...result,
+    previous: props.previous?.results.find(
+      (candidate) => candidate.scenario === result.scenario
+    )?.metrics,
+  }))
+
+  const columns: ColumnDef<ScenarioRow>[] = [
+    {
+      accessorKey: 'scenario',
+      header: 'Scenario',
+      meta: {
+        header: 'scenario',
+        className: 'font-medium',
+      },
+    },
+    ...props.metrics.map(
+      (metric): ColumnDef<ScenarioRow> => ({
+        id: metric,
+        accessorFn: (row) => row.metrics[metric] ?? null,
+        header: metric,
+        enableGlobalFilter: false,
+        meta: {
+          header: metric,
+          className: 'text-right tabular-nums',
+        },
+        cell: ({ row }) => {
+          const value = row.original.metrics[metric]
+          if (value === undefined) return '—'
+
+          const change = formatChange(value, row.original.previous?.[metric])
+
+          return (
+            <>
+              {numberFormatter.format(value)}
+              {change && (
+                <span className="text-muted-foreground ml-2 text-xs">
+                  {change}
+                </span>
+              )}
+            </>
+          )
+        },
+      })
+    ),
+  ]
+
   return (
-    <div className="overflow-x-auto px-(--x-padding)">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Scenario</TableHead>
-            {props.metrics.map((metric) => (
-              <TableHead key={metric} className="text-right">
-                {metric}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {props.latest.results.map((result) => {
-            const previous = props.previous?.results.find(
-              (candidate) => candidate.scenario === result.scenario
-            )
-
-            return (
-              <TableRow key={result.scenario}>
-                <TableCell className="font-medium">{result.scenario}</TableCell>
-                {props.metrics.map((metric) => {
-                  const value = result.metrics[metric]
-                  const change =
-                    value === undefined
-                      ? null
-                      : formatChange(value, previous?.metrics[metric])
-
-                  return (
-                    <TableCell
-                      key={metric}
-                      className="text-right whitespace-nowrap tabular-nums"
-                    >
-                      {value === undefined
-                        ? '—'
-                        : numberFormatter.format(value)}
-                      {change && (
-                        <span className="text-muted-foreground ml-2 text-xs">
-                          {change}
-                        </span>
-                      )}
-                    </TableCell>
-                  )
-                })}
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
+    <ClientDataTable
+      columns={columns}
+      data={rows}
+      toolbarClassName="pt-0"
+      searchInputClassName="sm:max-w-72"
+      paginationClassName="pb-0"
+      tableWrapperClassName="bg-card overflow-hidden rounded-xl"
+    />
   )
 }
 
@@ -297,17 +306,18 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
         {props.suitePicker}
         <div className="grid gap-1.5">
           <Label htmlFor="benchmark-metric">Metric</Label>
-          <NativeSelect
-            id="benchmark-metric"
-            value={metric}
-            onChange={(event) => setSelectedMetric(event.target.value)}
-          >
-            {metrics.map((option) => (
-              <NativeSelectOption key={option} value={option}>
-                {option}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <Select value={metric} onValueChange={setSelectedMetric}>
+            <SelectTrigger id="benchmark-metric" className="min-w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {metrics.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -363,19 +373,22 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
           />
           <div className="grid gap-1.5 px-(--x-padding)">
             <Label htmlFor="benchmark-scenario">Scenario</Label>
-            <NativeSelect
-              id="benchmark-scenario"
-              size="sm"
-              className="max-w-72"
-              value={scenario}
-              onChange={(event) => setSelectedScenario(event.target.value)}
-            >
-              {scenarios.map((option) => (
-                <NativeSelectOption key={option} value={option}>
-                  {option}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+            <Select value={scenario} onValueChange={setSelectedScenario}>
+              <SelectTrigger
+                id="benchmark-scenario"
+                size="sm"
+                className="max-w-72"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {scenarios.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -423,17 +436,17 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
         </div>
       </SectionCard>
 
-      <SectionCard className="pb-2">
-        <SectionHeading
-          title="All metrics"
-          description={
-            runs[1]
+      <div className="grid gap-4">
+        <div className="grid gap-0.5">
+          <h2 className="text-base font-medium">All metrics</h2>
+          <p className="text-muted-foreground text-sm">
+            {runs[1]
               ? 'Latest run, with the change since the previous run'
-              : 'Latest run'
-          }
-        />
+              : 'Latest run'}
+          </p>
+        </div>
         <LatestRunTable latest={latest} previous={runs[1]} metrics={metrics} />
-      </SectionCard>
+      </div>
 
       <SectionCard className="gap-0 py-0 sm:py-0">
         <div className="py-4 sm:py-6">
@@ -498,18 +511,19 @@ export function AdminBenchmarksPage() {
           suitePicker={
             <div className="grid gap-1.5">
               <Label htmlFor="benchmark-suite">Suite</Label>
-              <NativeSelect
-                id="benchmark-suite"
-                value={suite}
-                onChange={(event) => setSelectedSuite(event.target.value)}
-              >
-                {suites.map((option) => (
-                  <NativeSelectOption key={option.suite} value={option.suite}>
-                    {option.suite} ({option.runCount}{' '}
-                    {option.runCount === 1 ? 'run' : 'runs'})
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <Select value={suite} onValueChange={setSelectedSuite}>
+                <SelectTrigger id="benchmark-suite" className="min-w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {suites.map((option) => (
+                    <SelectItem key={option.suite} value={option.suite}>
+                      {option.suite} ({option.runCount}{' '}
+                      {option.runCount === 1 ? 'run' : 'runs'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           }
         />

@@ -2,6 +2,7 @@
 
 import { Loading } from '@/components/shared/loading'
 import { SectionCard } from '@/components/shared/section-card'
+import { ClientDataTable } from '@/components/shared/table'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
 import {
   Dialog,
   DialogContent,
@@ -25,16 +27,19 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { AccountPageHeader } from '@/features/account/components/account-page-header'
 import { adminRequest } from '@/features/admin/admin-layout'
@@ -45,7 +50,8 @@ import type { components } from '@/lib/api/schema'
 import { formatDate, formatInteger, planDisplayName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
-import { Copy, Download, Gift, Link2, Search, X } from 'lucide-react'
+import type { ColumnDef } from '@tanstack/react-table'
+import { CalendarIcon, Copy, Download, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -63,9 +69,22 @@ const STATE_LABELS: Record<GiftState, string> = {
 
 const MONTH_OPTIONS = Array.from({ length: 24 }, (_, index) => index + 1)
 
+const ALL = 'all'
+
 const giftsQueryKey = ['get', '/v1/admin/gifts'] as const
 
-const PAGE_SIZE = 50
+const dayFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+const claimDayFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
 function describeGift(plan: Plan, months: number) {
   return `${planDisplayName(plan)} for ${months} month${months === 1 ? '' : 's'}`
@@ -83,30 +102,22 @@ function errorMessage(error: unknown, fallback: string) {
   )
 }
 
-const claimDayFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
 function formatClaimDay(value: string) {
   return claimDayFormatter.format(new Date(value)).replace(/,/g, '')
 }
 
-function dateInputValue(date: Date) {
-  return date.toLocaleDateString('en-CA')
+function addDays(date: Date, days: number) {
+  const next = new Date(date)
+  next.setDate(next.getDate() + days)
+
+  return next
 }
 
 function defaultClaimBy() {
   const date = new Date()
   date.setFullYear(date.getFullYear() + 1)
 
-  return dateInputValue(date)
-}
-
-function tomorrow() {
-  return dateInputValue(new Date(Date.now() + 24 * 60 * 60 * 1000))
+  return date
 }
 
 function stateDetail(gift: AdminGift) {
@@ -133,87 +144,6 @@ function stateDetail(gift: AdminGift) {
   return null
 }
 
-function GiftFields(props: {
-  idPrefix: string
-  plan: Plan
-  months: number
-  message: string
-  campaign: string
-  campaigns: string[]
-  onPlanChange: (plan: Plan) => void
-  onMonthsChange: (months: number) => void
-  onMessageChange: (message: string) => void
-  onCampaignChange: (campaign: string) => void
-}) {
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="grid gap-2">
-          <Label htmlFor={`${props.idPrefix}-plan`}>Plan</Label>
-          <NativeSelect
-            id={`${props.idPrefix}-plan`}
-            value={props.plan}
-            onChange={(event) => props.onPlanChange(event.target.value as Plan)}
-          >
-            <NativeSelectOption value="PRO">Pro</NativeSelectOption>
-            <NativeSelectOption value="MAX">Max</NativeSelectOption>
-          </NativeSelect>
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor={`${props.idPrefix}-months`}>For how long</Label>
-          <NativeSelect
-            id={`${props.idPrefix}-months`}
-            value={props.months}
-            onChange={(event) =>
-              props.onMonthsChange(Number(event.target.value))
-            }
-          >
-            {MONTH_OPTIONS.map((months) => (
-              <NativeSelectOption key={months} value={months}>
-                {months} month{months === 1 ? '' : 's'}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-      </div>
-
-      <div className="grid gap-2">
-        <div className="flex items-baseline justify-between">
-          <Label htmlFor={`${props.idPrefix}-message`}>Message</Label>
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {props.message.length}/280
-          </span>
-        </div>
-        <Textarea
-          id={`${props.idPrefix}-message`}
-          maxLength={280}
-          placeholder="Optional, shown on the gift"
-          value={props.message}
-          onChange={(event) => props.onMessageChange(event.target.value)}
-        />
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor={`${props.idPrefix}-campaign`}>Campaign</Label>
-        <Input
-          id={`${props.idPrefix}-campaign`}
-          maxLength={64}
-          placeholder="Optional, e.g. beta-testers"
-          list={`${props.idPrefix}-campaigns`}
-          value={props.campaign}
-          onChange={(event) => props.onCampaignChange(event.target.value)}
-        />
-        <datalist id={`${props.idPrefix}-campaigns`}>
-          {props.campaigns.map((campaign) => (
-            <option key={campaign} value={campaign} />
-          ))}
-        </datalist>
-      </div>
-    </>
-  )
-}
-
 async function copyText(text: string, success: string) {
   try {
     await navigator.clipboard.writeText(text)
@@ -235,6 +165,47 @@ function downloadLinks(links: { id: string; url: string }[], name: string) {
   anchor.click()
 
   URL.revokeObjectURL(url)
+}
+
+function DatePicker(props: {
+  id: string
+  value: Date
+  onChange: (date: Date) => void
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          id={props.id}
+          type="button"
+          variant="outline"
+          className="w-full justify-between font-normal"
+        >
+          {dayFormatter.format(props.value).replace(/,/g, '')}
+          <CalendarIcon className="text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={props.value}
+          defaultMonth={props.value}
+          captionLayout="dropdown"
+          startMonth={new Date()}
+          endMonth={addDays(new Date(), 5 * 366)}
+          disabled={{ before: addDays(new Date(), 1) }}
+          onSelect={(date) => {
+            if (!date) return
+
+            props.onChange(date)
+            setOpen(false)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 function CreatedLinks(props: {
@@ -309,13 +280,12 @@ function CreatedLinks(props: {
   )
 }
 
-function MakeLinksDialog(props: { campaigns: string[] }) {
+function CreateGiftDialog(props: { campaigns: string[] }) {
   const queryClient = useQueryClient()
   const createMutation = useAccountMutation('post', '/v1/admin/gifts/links')
   const [open, setOpen] = useState(false)
-  const [audience, setAudience] = useState<'one' | 'many'>('one')
+  const [count, setCount] = useState(1)
   const [forEmail, setForEmail] = useState('')
-  const [count, setCount] = useState(10)
   const [plan, setPlan] = useState<Plan>('PRO')
   const [months, setMonths] = useState(1)
   const [message, setMessage] = useState('')
@@ -323,15 +293,12 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
   const [claimBy, setClaimBy] = useState(defaultClaimBy)
   const [links, setLinks] = useState<{ id: string; url: string }[] | null>(null)
 
-  const linkCount = audience === 'one' ? 1 : count
-
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen)
     if (nextOpen) return
 
-    setAudience('one')
+    setCount(1)
     setForEmail('')
-    setCount(10)
     setPlan('PRO')
     setMonths(1)
     setMessage('')
@@ -348,19 +315,18 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
         body: {
           plan,
           months,
-          count: linkCount,
-          forEmail:
-            audience === 'one' && forEmail.trim() ? forEmail.trim() : null,
+          count,
+          forEmail: count === 1 && forEmail.trim() ? forEmail.trim() : null,
           message: message.trim() || null,
           campaign: campaign.trim() || null,
-          claimBy,
+          claimBy: claimBy.toLocaleDateString('en-CA'),
         },
       })
 
       setLinks(created.links)
       await queryClient.invalidateQueries({ queryKey: giftsQueryKey })
     } catch (error) {
-      toast.error(errorMessage(error, "Couldn't make the links"))
+      toast.error(errorMessage(error, "Couldn't create the gift"))
     }
   }
 
@@ -368,8 +334,8 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button>
-          <Link2 />
-          Make links
+          <Plus />
+          Create gift
         </Button>
       </DialogTrigger>
 
@@ -381,12 +347,9 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
             onDone={() => handleOpenChange(false)}
           />
         ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="grid gap-5 [&_[data-slot=native-select-wrapper]]:w-full"
-          >
+          <form onSubmit={handleSubmit} className="grid gap-5">
             <DialogHeader>
-              <DialogTitle>Make gift links</DialogTitle>
+              <DialogTitle>Create gift</DialogTitle>
               <DialogDescription>
                 Each link can be claimed by one account.
               </DialogDescription>
@@ -394,73 +357,108 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-2">
-                <Label htmlFor="links-audience">Who is it for</Label>
-                <NativeSelect
-                  id="links-audience"
-                  value={audience}
-                  onChange={(event) =>
-                    setAudience(event.target.value as 'one' | 'many')
-                  }
-                >
-                  <NativeSelectOption value="one">
-                    One person
-                  </NativeSelectOption>
-                  <NativeSelectOption value="many">
-                    Many people
-                  </NativeSelectOption>
-                </NativeSelect>
+                <Label htmlFor="gift-count">Links</Label>
+                <Input
+                  id="gift-count"
+                  type="number"
+                  required
+                  min={1}
+                  max={1000}
+                  value={count}
+                  onChange={(event) => setCount(Number(event.target.value))}
+                />
               </div>
 
-              {audience === 'one' ? (
-                <div className="grid gap-2">
-                  <Label htmlFor="links-email">Only for this email</Label>
-                  <Input
-                    id="links-email"
-                    type="email"
-                    placeholder="Optional"
-                    value={forEmail}
-                    onChange={(event) => setForEmail(event.target.value)}
-                  />
-                </div>
-              ) : (
-                <div className="grid gap-2">
-                  <Label htmlFor="links-count">How many links</Label>
-                  <Input
-                    id="links-count"
-                    type="number"
-                    required
-                    min={2}
-                    max={1000}
-                    value={count}
-                    onChange={(event) => setCount(Number(event.target.value))}
-                  />
-                </div>
-              )}
+              <div className="grid gap-2">
+                <Label htmlFor="gift-email">Only for this email</Label>
+                <Input
+                  id="gift-email"
+                  type="email"
+                  placeholder={count === 1 ? 'Optional' : 'Only for 1 link'}
+                  disabled={count !== 1}
+                  value={count === 1 ? forEmail : ''}
+                  onChange={(event) => setForEmail(event.target.value)}
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="gift-plan">Plan</Label>
+                <Select
+                  value={plan}
+                  onValueChange={(value) => setPlan(value as Plan)}
+                >
+                  <SelectTrigger id="gift-plan" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PRO">Pro</SelectItem>
+                    <SelectItem value="MAX">Max</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="gift-months">For how long</Label>
+                <Select
+                  value={String(months)}
+                  onValueChange={(value) => setMonths(Number(value))}
+                >
+                  <SelectTrigger id="gift-months" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    {MONTH_OPTIONS.map((option) => (
+                      <SelectItem key={option} value={String(option)}>
+                        {option} month{option === 1 ? '' : 's'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            <GiftFields
-              idPrefix="links"
-              plan={plan}
-              months={months}
-              message={message}
-              campaign={campaign}
-              campaigns={props.campaigns}
-              onPlanChange={setPlan}
-              onMonthsChange={setMonths}
-              onMessageChange={setMessage}
-              onCampaignChange={setCampaign}
-            />
-
             <div className="grid gap-2">
-              <Label htmlFor="links-claim-by">Usable until</Label>
-              <Input
-                id="links-claim-by"
-                type="date"
-                required
-                min={tomorrow()}
-                value={claimBy}
-                onChange={(event) => setClaimBy(event.target.value)}
+              <div className="flex items-baseline justify-between">
+                <Label htmlFor="gift-message">Message</Label>
+                <span className="text-muted-foreground text-xs tabular-nums">
+                  {message.length}/280
+                </span>
+              </div>
+              <Textarea
+                id="gift-message"
+                maxLength={280}
+                placeholder="Optional, shown on the gift"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
               />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-2">
+                <Label htmlFor="gift-campaign">Campaign</Label>
+                <Input
+                  id="gift-campaign"
+                  maxLength={64}
+                  placeholder="Optional"
+                  list="gift-campaigns"
+                  value={campaign}
+                  onChange={(event) => setCampaign(event.target.value)}
+                />
+                <datalist id="gift-campaigns">
+                  {props.campaigns.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="gift-claim-by">Usable until</Label>
+                <DatePicker
+                  id="gift-claim-by"
+                  value={claimBy}
+                  onChange={setClaimBy}
+                />
+              </div>
             </div>
 
             <DialogFooter>
@@ -470,122 +468,14 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
                 disabled={createMutation.isPending}
               >
                 <Loading loading={createMutation.isPending}>
-                  {linkCount === 1
-                    ? `Make 1 link, ${describeGift(plan, months)}`
-                    : `Make ${formatInteger(linkCount)} links, ${describeGift(plan, months)}`}
+                  {count === 1
+                    ? 'Create gift'
+                    : `Create ${formatInteger(count)} gifts`}
                 </Loading>
               </Button>
             </DialogFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function GiveGiftDialog(props: { campaigns: string[] }) {
-  const queryClient = useQueryClient()
-  const giveMutation = useAccountMutation('post', '/v1/admin/gifts/give')
-  const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [plan, setPlan] = useState<Plan>('PRO')
-  const [months, setMonths] = useState(1)
-  const [message, setMessage] = useState('')
-  const [campaign, setCampaign] = useState('')
-
-  function handleOpenChange(nextOpen: boolean) {
-    setOpen(nextOpen)
-    if (nextOpen) return
-
-    setEmail('')
-    setPlan('PRO')
-    setMonths(1)
-    setMessage('')
-    setCampaign('')
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    try {
-      const given = await giveMutation.mutateAsync({
-        body: {
-          email: email.trim(),
-          plan,
-          months,
-          message: message.trim() || null,
-          campaign: campaign.trim() || null,
-        },
-      })
-
-      toast.success(
-        `${given.email} has ${planDisplayName(given.plan)} until ${formatDate(given.endsAt)}`
-      )
-      handleOpenChange(false)
-      await queryClient.invalidateQueries({ queryKey: giftsQueryKey })
-    } catch (error) {
-      toast.error(errorMessage(error, "Couldn't give the gift"))
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant="outline">
-          <Gift />
-          Give to an account
-        </Button>
-      </DialogTrigger>
-
-      <DialogContent>
-        <form
-          onSubmit={handleSubmit}
-          className="grid gap-5 [&_[data-slot=native-select-wrapper]]:w-full"
-        >
-          <DialogHeader>
-            <DialogTitle>Give a gift</DialogTitle>
-            <DialogDescription>
-              Starts right away on an existing account with a verified email and
-              no plan.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid gap-2">
-            <Label htmlFor="give-email">Account email</Label>
-            <Input
-              id="give-email"
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </div>
-
-          <GiftFields
-            idPrefix="give"
-            plan={plan}
-            months={months}
-            message={message}
-            campaign={campaign}
-            campaigns={props.campaigns}
-            onPlanChange={setPlan}
-            onMonthsChange={setMonths}
-            onMessageChange={setMessage}
-            onCampaignChange={setCampaign}
-          />
-
-          <DialogFooter>
-            <Button
-              type="submit"
-              className="relative"
-              disabled={giveMutation.isPending || email.trim() === ''}
-            >
-              <Loading loading={giveMutation.isPending}>
-                Give {describeGift(plan, months)}
-              </Loading>
-            </Button>
-          </DialogFooter>
-        </form>
       </DialogContent>
     </Dialog>
   )
@@ -597,8 +487,6 @@ function CancelGiftButton(props: { gift: AdminGift }) {
     'post',
     '/v1/admin/gifts/{id}/revoke'
   )
-
-  const inUse = props.gift.state === 'ACTIVE'
 
   async function handleCancel() {
     try {
@@ -630,7 +518,7 @@ function CancelGiftButton(props: { gift: AdminGift }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Cancel this gift?</AlertDialogTitle>
           <AlertDialogDescription>
-            {inUse
+            {props.gift.state === 'ACTIVE'
               ? `${props.gift.claimedByEmail} loses ${planDisplayName(props.gift.plan)} right away.`
               : 'The link stops working right away.'}{' '}
             This can&apos;t be undone.
@@ -649,6 +537,110 @@ function CancelGiftButton(props: { gift: AdminGift }) {
   )
 }
 
+const columns: ColumnDef<AdminGift>[] = [
+  {
+    id: 'gift',
+    accessorFn: (gift) =>
+      `${describeGift(gift.plan, gift.months)} ${gift.message ?? ''}`,
+    header: 'Gift',
+    meta: { header: 'gift', className: 'min-w-40 whitespace-normal' },
+    cell: ({ row }) => {
+      const gift = row.original
+
+      return (
+        <div className="grid gap-0.5">
+          <span className="font-medium">
+            {describeGift(gift.plan, gift.months)}
+          </span>
+          <span className="text-muted-foreground text-xs">
+            {gift.kind === 'LINK' ? 'Link' : 'Given directly'}, created{' '}
+            {formatDate(gift.createdAt)}
+          </span>
+          {gift.message && (
+            <span
+              className="text-muted-foreground line-clamp-2 max-w-72 text-xs italic"
+              title={gift.message}
+            >
+              “{gift.message}”
+            </span>
+          )}
+        </div>
+      )
+    },
+  },
+  {
+    id: 'person',
+    accessorFn: (gift) => gift.claimedByEmail ?? gift.forEmail ?? '',
+    header: 'Person',
+    meta: {
+      header: 'email',
+      className: 'max-w-64 min-w-32 whitespace-normal wrap-anywhere',
+    },
+    cell: ({ row }) =>
+      row.original.claimedByEmail ?? (
+        <span className="text-muted-foreground">
+          {row.original.forEmail
+            ? `Only ${row.original.forEmail}`
+            : 'Anyone with the link'}
+        </span>
+      ),
+  },
+  {
+    id: 'campaign',
+    accessorFn: (gift) => gift.campaign ?? '',
+    header: 'Campaign',
+    meta: { header: 'campaign', className: 'max-md:hidden' },
+    cell: ({ row }) =>
+      row.original.campaign ?? <span className="text-muted-foreground">—</span>,
+  },
+  {
+    id: 'status',
+    accessorFn: (gift) => STATE_LABELS[gift.state],
+    header: 'Status',
+    enableGlobalFilter: false,
+    meta: { header: 'status', className: 'max-md:whitespace-normal' },
+    cell: ({ row }) => {
+      const gift = row.original
+      const detail = stateDetail(gift)
+      const live = gift.state === 'UNCLAIMED' || gift.state === 'ACTIVE'
+
+      return (
+        <div className={cn('grid gap-0.5', !live && 'text-muted-foreground')}>
+          <span>{STATE_LABELS[gift.state]}</span>
+          {detail && (
+            <span className="text-muted-foreground text-xs">{detail}</span>
+          )}
+        </div>
+      )
+    },
+  },
+  {
+    id: 'paying',
+    accessorFn: (gift) => gift.payingPlan ?? '',
+    header: 'Now paying',
+    enableGlobalFilter: false,
+    meta: { header: 'now paying', className: 'max-md:hidden' },
+    cell: ({ row }) =>
+      row.original.payingPlan ? (
+        planDisplayName(row.original.payingPlan)
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      ),
+  },
+  {
+    id: 'actions',
+    header: '',
+    enableHiding: false,
+    enableGlobalFilter: false,
+    meta: { className: 'text-right' },
+    cell: ({ row }) =>
+      (row.original.state === 'UNCLAIMED' ||
+        row.original.state === 'ACTIVE') && (
+        <CancelGiftButton gift={row.original} />
+      ),
+  },
+]
+
 function Stat(props: { label: string; value: number }) {
   return (
     <div>
@@ -660,100 +652,29 @@ function Stat(props: { label: string; value: number }) {
   )
 }
 
-function GiftRow(props: { gift: AdminGift }) {
-  const gift = props.gift
-  const detail = stateDetail(gift)
-  const live = gift.state === 'UNCLAIMED' || gift.state === 'ACTIVE'
-
-  return (
-    <TableRow>
-      <TableCell className="min-w-28 pl-(--x-padding) whitespace-normal md:min-w-48">
-        <div className="font-medium">
-          {describeGift(gift.plan, gift.months)}
-        </div>
-        <div className="text-muted-foreground text-xs">
-          {gift.kind === 'LINK' ? 'Link' : 'Given directly'}, created{' '}
-          {formatDate(gift.createdAt)}
-        </div>
-        {gift.message && (
-          <div
-            className="text-muted-foreground mt-1 line-clamp-2 max-w-72 text-xs italic"
-            title={gift.message}
-          >
-            “{gift.message}”
-          </div>
-        )}
-      </TableCell>
-      <TableCell className="max-w-64 min-w-28 wrap-anywhere whitespace-normal md:min-w-40">
-        {gift.claimedByEmail ?? (
-          <span className="text-muted-foreground">
-            {gift.forEmail ? `Only ${gift.forEmail}` : 'Anyone with the link'}
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="max-md:hidden">
-        {gift.campaign ?? <span className="text-muted-foreground">—</span>}
-      </TableCell>
-      <TableCell
-        className={cn(
-          'max-md:whitespace-normal',
-          !live && 'text-muted-foreground'
-        )}
-      >
-        <div>{STATE_LABELS[gift.state]}</div>
-        {detail && (
-          <div className="text-muted-foreground text-xs">{detail}</div>
-        )}
-      </TableCell>
-      <TableCell className="max-md:hidden">
-        {gift.payingPlan ? (
-          planDisplayName(gift.payingPlan)
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
-      </TableCell>
-      <TableCell className="pr-(--x-padding) text-right">
-        {live && <CancelGiftButton gift={gift} />}
-      </TableCell>
-    </TableRow>
-  )
-}
-
 export function AdminGiftsPage() {
-  const [campaign, setCampaign] = useState('')
-  const [state, setState] = useState<GiftState | ''>('')
-  const [search, setSearch] = useState('')
-  const [shown, setShown] = useState(PAGE_SIZE)
+  const [campaign, setCampaign] = useState(ALL)
+  const [state, setState] = useState<GiftState | typeof ALL>(ALL)
 
   const giftsQuery = $api.useQuery('get', '/v1/admin/gifts', {
     ...adminRequest,
-    params: { query: campaign ? { campaign } : {} },
+    params: { query: campaign === ALL ? {} : { campaign } },
   })
 
   const data = giftsQuery.data
   const campaigns = data?.campaigns.map((item) => item.name) ?? []
-  const term = search.trim().toLowerCase()
 
-  const gifts = (data?.gifts ?? []).filter((gift) => {
-    if (state && gift.state !== state) return false
-    if (!term) return true
-
-    return [gift.claimedByEmail, gift.forEmail, gift.campaign, gift.message]
-      .filter(Boolean)
-      .some((value) => value!.toLowerCase().includes(term))
-  })
+  const gifts = (data?.gifts ?? []).filter(
+    (gift) => state === ALL || gift.state === state
+  )
 
   return (
     <AccountPageHeader
       id="gifts"
       title="Gifts"
-      description="Make links, give gifts and cancel them"
+      description="Gift links people claim for a free plan"
+      action={<CreateGiftDialog campaigns={campaigns} />}
     >
-      <div className="flex flex-wrap gap-2">
-        <MakeLinksDialog campaigns={campaigns} />
-        <GiveGiftDialog campaigns={campaigns} />
-      </div>
-
       {giftsQuery.isPending && <Skeleton className="h-64 w-full" />}
 
       {giftsQuery.error && (
@@ -771,103 +692,55 @@ export function AdminGiftsPage() {
             </dl>
           </SectionCard>
 
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr] [&_[data-slot=native-select-wrapper]]:w-full">
-            <NativeSelect
-              aria-label="Campaign"
-              value={campaign}
-              onChange={(event) => {
-                setCampaign(event.target.value)
-                setShown(PAGE_SIZE)
-              }}
-            >
-              <NativeSelectOption value="">All campaigns</NativeSelectOption>
-              {data.campaigns.map((item) => (
-                <NativeSelectOption key={item.name} value={item.name}>
-                  {item.name} ({formatInteger(item.count)})
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+          <div>
+            <ClientDataTable
+              columns={columns}
+              data={gifts}
+              toolbarClassName="flex-wrap gap-2 pt-0"
+              searchInputClassName="sm:max-w-72"
+              paginationClassName="pb-0"
+              tableWrapperClassName="bg-card overflow-hidden rounded-xl"
+              toolbar={
+                <>
+                  <Select
+                    value={campaign}
+                    onValueChange={(value) => setCampaign(value)}
+                  >
+                    <SelectTrigger aria-label="Campaign" className="w-44">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>All campaigns</SelectItem>
+                      {data.campaigns.map((item) => (
+                        <SelectItem key={item.name} value={item.name}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
-            <NativeSelect
-              aria-label="Status"
-              value={state}
-              onChange={(event) => {
-                setState(event.target.value as GiftState | '')
-                setShown(PAGE_SIZE)
-              }}
-            >
-              <NativeSelectOption value="">All statuses</NativeSelectOption>
-              {(Object.keys(STATE_LABELS) as GiftState[]).map((key) => (
-                <NativeSelectOption key={key} value={key}>
-                  {STATE_LABELS[key]}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-
-            <div className="relative">
-              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-              <Input
-                aria-label="Search"
-                placeholder="Search email, campaign or message"
-                className="pl-8"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value)
-                  setShown(PAGE_SIZE)
-                }}
-              />
-            </div>
+                  <Select
+                    value={state}
+                    onValueChange={(value) =>
+                      setState(value as GiftState | typeof ALL)
+                    }
+                  >
+                    <SelectTrigger aria-label="Status" className="w-36">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>All statuses</SelectItem>
+                      {(Object.keys(STATE_LABELS) as GiftState[]).map((key) => (
+                        <SelectItem key={key} value={key}>
+                          {STATE_LABELS[key]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </>
+              }
+            />
           </div>
-
-          {gifts.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {data.gifts.length === 0 ? 'No gifts yet' : 'No gifts match'}
-            </p>
-          ) : (
-            <SectionCard className="overflow-x-auto py-0 sm:py-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-(--x-padding)">Gift</TableHead>
-                    <TableHead>Person</TableHead>
-                    <TableHead className="max-md:hidden">Campaign</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="max-md:hidden">Now paying</TableHead>
-                    <TableHead className="pr-(--x-padding)" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {gifts.slice(0, shown).map((gift) => (
-                    <GiftRow key={gift.id} gift={gift} />
-                  ))}
-                </TableBody>
-              </Table>
-            </SectionCard>
-          )}
-
-          {(gifts.length > shown || data.total > data.gifts.length) && (
-            <div className="flex flex-wrap items-center gap-3">
-              {gifts.length > shown && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShown(shown + PAGE_SIZE)}
-                >
-                  Show more
-                </Button>
-              )}
-              <span className="text-muted-foreground text-sm">
-                Showing {formatInteger(Math.min(shown, gifts.length))} of{' '}
-                {formatInteger(
-                  gifts.length === data.gifts.length ? data.total : gifts.length
-                )}
-                {data.total > data.gifts.length &&
-                  (campaign
-                    ? '. Only the newest 500 are listed'
-                    : '. Only the newest 500 are listed, pick a campaign to see older ones')}
-              </span>
-            </div>
-          )}
         </>
       )}
     </AccountPageHeader>
