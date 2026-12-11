@@ -84,7 +84,7 @@ export function AdminLayout({ children }: React.PropsWithChildren) {
 
       <Wrapper className="pt-6 pb-12 max-md:pt-3">
         <div className="grid w-full items-start gap-x-6 gap-y-6 md:grid-cols-[180px_1fr] lg:grid-cols-[220px_1fr]">
-          <nav className="text-muted-foreground flex gap-1 overflow-x-auto text-sm md:sticky md:top-22 md:mt-2 md:grid">
+          <nav className="text-muted-foreground flex [scrollbar-width:none] gap-1 overflow-x-auto text-sm md:sticky md:top-22 md:mt-2 md:grid">
             {ADMIN_NAV.map((item) => (
               <Link
                 key={item.href}

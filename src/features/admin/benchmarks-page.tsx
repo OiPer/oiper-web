@@ -32,6 +32,7 @@ import {
 import { AccountPageHeader } from '@/features/account/components/account-page-header'
 import { adminRequest } from '@/features/admin/admin-layout'
 import { useAccountMutation } from '@/features/auth/web-session'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { $api } from '@/lib/api/client'
 import type { components } from '@/lib/api/schema'
 import { env } from '@/lib/env'
@@ -69,7 +70,7 @@ function formatChange(value: number, previous: number | undefined) {
   if (previous === undefined || previous === 0) return null
 
   const percent = ((value - previous) / Math.abs(previous)) * 100
-  if (Math.abs(percent) < 0.05) return '0%'
+  if (Math.abs(percent) < 0.05) return null
 
   return `${percent > 0 ? '+' : ''}${numberFormatter.format(percent)}%`
 }
@@ -227,6 +228,7 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
   )
   const [selectedMetric, setSelectedMetric] = useState<string | null>(null)
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null)
+  const isMobile = useIsMobile()
 
   if (runsQuery.isPending) {
     return (
@@ -318,7 +320,7 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
           <ChartContainer
             config={{ value: { label: metric, color: 'var(--chart-1)' } }}
             className="aspect-auto w-full"
-            style={{ height: latestValues.length * 28 + 40 }}
+            style={{ height: latestValues.length * (isMobile ? 40 : 28) + 40 }}
           >
             <BarChart data={latestValues} layout="vertical">
               <CartesianGrid horizontal={false} />
@@ -333,8 +335,13 @@ function SuiteRuns(props: { suite: string; suitePicker: React.ReactNode }) {
                 dataKey="scenario"
                 tickLine={false}
                 axisLine={false}
-                width={320}
+                width={isMobile ? 140 : 320}
                 interval={0}
+                tickFormatter={(value: string) =>
+                  isMobile && value.length > 22
+                    ? `${value.slice(0, 21)}…`
+                    : value
+                }
               />
               <ChartTooltip content={<ChartTooltipContent />} />
               <Bar

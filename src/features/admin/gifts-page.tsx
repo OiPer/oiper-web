@@ -65,12 +65,22 @@ const MONTH_OPTIONS = Array.from({ length: 24 }, (_, index) => index + 1)
 
 const giftsQueryKey = ['get', '/v1/admin/gifts'] as const
 
+const PAGE_SIZE = 50
+
 function describeGift(plan: Plan, months: number) {
   return `${planDisplayName(plan)} for ${months} month${months === 1 ? '' : 's'}`
 }
 
 function errorMessage(error: unknown, fallback: string) {
-  return isAppErrorEnvelope(error) ? error.error.message : fallback
+  if (!isAppErrorEnvelope(error)) return fallback
+
+  const details = error.error.details as {
+    fieldErrors?: Record<string, string[]>
+  } | null
+
+  return (
+    Object.values(details?.fieldErrors ?? {}).flat()[0] ?? error.error.message
+  )
 }
 
 function dateInputValue(date: Date) {
@@ -328,7 +338,8 @@ function MakeLinksDialog(props: { campaigns: string[] }) {
           plan,
           months,
           count: linkCount,
-          forEmail: audience === 'one' && forEmail.trim() ? forEmail : null,
+          forEmail:
+            audience === 'one' && forEmail.trim() ? forEmail.trim() : null,
           message: message.trim() || null,
           campaign: campaign.trim() || null,
           claimBy,
@@ -664,7 +675,7 @@ function GiftRow(props: { gift: AdminGift }) {
         )}
       </TableCell>
       <TableCell>
-        {gift.campaign ?? <span className="text-muted-foreground">None</span>}
+        {gift.campaign ?? <span className="text-muted-foreground">—</span>}
       </TableCell>
       <TableCell className={cn(!live && 'text-muted-foreground')}>
         <div>{STATE_LABELS[gift.state]}</div>
@@ -676,7 +687,7 @@ function GiftRow(props: { gift: AdminGift }) {
         {gift.payingPlan ? (
           planDisplayName(gift.payingPlan)
         ) : (
-          <span className="text-muted-foreground">No</span>
+          <span className="text-muted-foreground">—</span>
         )}
       </TableCell>
       <TableCell className="pr-(--x-padding) text-right">
@@ -690,6 +701,7 @@ export function AdminGiftsPage() {
   const [campaign, setCampaign] = useState('')
   const [state, setState] = useState<GiftState | ''>('')
   const [search, setSearch] = useState('')
+  const [shown, setShown] = useState(PAGE_SIZE)
 
   const giftsQuery = $api.useQuery('get', '/v1/admin/gifts', {
     ...adminRequest,
@@ -709,15 +721,11 @@ export function AdminGiftsPage() {
       .some((value) => value!.toLowerCase().includes(term))
   })
 
-  function count(match: (gift: AdminGift) => boolean) {
-    return data?.gifts.filter(match).length ?? 0
-  }
-
   return (
     <AccountPageHeader
       id="gifts"
       title="Gifts"
-      description="Make gift links, give gifts to accounts and cancel them"
+      description="Make links, give gifts and cancel them"
     >
       <div className="flex flex-wrap gap-2">
         <MakeLinksDialog campaigns={campaigns} />
@@ -734,22 +742,10 @@ export function AdminGiftsPage() {
         <>
           <SectionCard className="pb-4 sm:pb-6">
             <dl className="grid grid-cols-2 gap-4 px-(--x-padding) sm:grid-cols-4">
-              <Stat
-                label="Not claimed"
-                value={count((gift) => gift.state === 'UNCLAIMED')}
-              />
-              <Stat
-                label="In use"
-                value={count((gift) => gift.state === 'ACTIVE')}
-              />
-              <Stat
-                label="Claimed, all time"
-                value={count((gift) => gift.claimedAt !== null)}
-              />
-              <Stat
-                label="Now paying"
-                value={count((gift) => gift.payingPlan !== null)}
-              />
+              <Stat label="Not claimed" value={data.summary.unclaimed} />
+              <Stat label="In use" value={data.summary.inUse} />
+              <Stat label="Claimed, all time" value={data.summary.claimed} />
+              <Stat label="Now paying" value={data.summary.paying} />
             </dl>
           </SectionCard>
 
@@ -757,7 +753,10 @@ export function AdminGiftsPage() {
             <NativeSelect
               aria-label="Campaign"
               value={campaign}
-              onChange={(event) => setCampaign(event.target.value)}
+              onChange={(event) => {
+                setCampaign(event.target.value)
+                setShown(PAGE_SIZE)
+              }}
             >
               <NativeSelectOption value="">All campaigns</NativeSelectOption>
               {data.campaigns.map((item) => (
@@ -770,9 +769,10 @@ export function AdminGiftsPage() {
             <NativeSelect
               aria-label="Status"
               value={state}
-              onChange={(event) =>
+              onChange={(event) => {
                 setState(event.target.value as GiftState | '')
-              }
+                setShown(PAGE_SIZE)
+              }}
             >
               <NativeSelectOption value="">Every status</NativeSelectOption>
               {(Object.keys(STATE_LABELS) as GiftState[]).map((key) => (
@@ -789,18 +789,13 @@ export function AdminGiftsPage() {
                 placeholder="Search email, campaign or message"
                 className="pl-8"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value)
+                  setShown(PAGE_SIZE)
+                }}
               />
             </div>
           </div>
-
-          {data.total > data.gifts.length && (
-            <p className="text-muted-foreground text-sm">
-              Showing the newest {formatInteger(data.gifts.length)} of{' '}
-              {formatInteger(data.total)} gifts. Pick a campaign to narrow it
-              down.
-            </p>
-          )}
 
           {gifts.length === 0 ? (
             <p className="text-muted-foreground text-sm">
@@ -820,12 +815,34 @@ export function AdminGiftsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {gifts.map((gift) => (
+                  {gifts.slice(0, shown).map((gift) => (
                     <GiftRow key={gift.id} gift={gift} />
                   ))}
                 </TableBody>
               </Table>
             </SectionCard>
+          )}
+
+          {(gifts.length > shown || data.total > data.gifts.length) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {gifts.length > shown && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShown(shown + PAGE_SIZE)}
+                >
+                  Show more
+                </Button>
+              )}
+              <span className="text-muted-foreground text-sm">
+                Showing {formatInteger(Math.min(shown, gifts.length))} of{' '}
+                {formatInteger(
+                  gifts.length === data.gifts.length ? data.total : gifts.length
+                )}
+                {data.total > data.gifts.length &&
+                  '. Only the newest 500 are listed, pick a campaign to see older ones'}
+              </span>
+            </div>
           )}
         </>
       )}

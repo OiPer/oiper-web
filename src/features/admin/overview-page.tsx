@@ -71,7 +71,7 @@ export function AdminOverviewPage() {
         )
       }
     >
-      <SectionCard className="divide-y pb-4 sm:pb-6 [&>*:not(:first-child)]:pt-6">
+      <SectionCard className="divide-y pb-4 sm:pb-6 [&>*:not(:first-child)]:pt-6 [&>*:not(:last-child)]:pb-6">
         <StatGroup title="Users">
           <Stat label="Total" value={overview.users.total} />
           <Stat label="Verified" value={overview.users.verified} />

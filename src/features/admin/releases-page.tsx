@@ -6,7 +6,7 @@ import { AccountPageHeader } from '@/features/account/components/account-page-he
 import { adminRequest } from '@/features/admin/admin-layout'
 import { ReleaseNotes } from '@/features/changelog/release-notes'
 import { $api } from '@/lib/api/client'
-import { formatDateTime } from '@/lib/format'
+import { formatPaddedDate } from '@/lib/format'
 import { ChevronRight, ExternalLink } from 'lucide-react'
 
 export function AdminReleasesPage() {
@@ -34,16 +34,16 @@ export function AdminReleasesPage() {
             <details key={release.id} className="group">
               <summary className="hover:bg-accent/50 flex cursor-pointer list-none items-center gap-3 px-(--x-padding) py-3 [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-90" />
-                <span className="font-medium tabular-nums">
+                <span className="font-medium whitespace-nowrap">
                   {release.version}
                 </span>
                 {release.prerelease && (
-                  <span className="text-muted-foreground text-sm">
+                  <span className="text-muted-foreground text-sm whitespace-nowrap">
                     Pre-release
                   </span>
                 )}
                 <span className="text-muted-foreground ml-auto text-sm whitespace-nowrap">
-                  {formatDateTime(release.publishedAt)}
+                  {formatPaddedDate(release.publishedAt)}
                 </span>
               </summary>
 

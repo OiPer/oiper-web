@@ -15797,6 +15797,12 @@ export interface components {
             /** @description Newest first, at most 500 */
             gifts: components["schemas"]["AdminGift"][];
             total: number;
+            summary: {
+                unclaimed: number;
+                inUse: number;
+                claimed: number;
+                paying: number;
+            };
             campaigns: {
                 name: string;
                 count: number;
