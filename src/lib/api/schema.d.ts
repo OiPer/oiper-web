@@ -13793,6 +13793,1284 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/gifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    campaign?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Gifts, newest first, optionally for one campaign */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminGiftList"];
+                    };
+                };
+                /** @description Bad request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Upstream provider request failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gifts/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-csrf-token": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateGiftLinksBody"];
+                };
+            };
+            responses: {
+                /** @description Makes gift links. The links are only returned here */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedGiftLinks"];
+                    };
+                };
+                /** @description Bad request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Upstream provider request failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gifts/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-csrf-token": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GiveGiftBody"];
+                };
+            };
+            responses: {
+                /** @description Gives a gift straight to an existing account */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GivenGift"];
+                    };
+                };
+                /** @description Bad request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Upstream provider request failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/gifts/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-csrf-token": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cancels a gift. An unclaimed link stops working; a claimed gift ends now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminGift"];
+                    };
+                };
+                /** @description Bad request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+                /** @description Upstream provider request failed */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                /** @enum {string} */
+                                type: "VALIDATION";
+                                /** @enum {string} */
+                                code: "VALIDATION_REQUEST_INVALID";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "CORE";
+                                /** @enum {string} */
+                                code: "CORE_UNAUTHORIZED" | "CORE_FORBIDDEN" | "CORE_INTERNAL_ERROR";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "USER";
+                                /** @enum {string} */
+                                code: "USER_ACCOUNT_NOT_FOUND";
+                                message: string;
+                                details?: unknown;
+                            } | {
+                                /** @enum {string} */
+                                type: "GIFT";
+                                /** @enum {string} */
+                                code: "GIFT_NOT_FOUND" | "GIFT_ACCOUNT_NOT_FOUND" | "GIFT_EMAIL_NOT_VERIFIED" | "GIFT_PLAN_CONFLICT";
+                                message: string;
+                                details?: unknown;
+                            };
+                            requestId: components["schemas"]["RequestId"];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -14514,6 +15792,86 @@ export interface components {
         BenchmarkRunDeleted: {
             /** @enum {boolean} */
             deleted: true;
+        };
+        AdminGiftList: {
+            /** @description Newest first, at most 500 */
+            gifts: components["schemas"]["AdminGift"][];
+            total: number;
+            campaigns: {
+                name: string;
+                count: number;
+            }[];
+        };
+        AdminGift: {
+            id: string;
+            /** @enum {string} */
+            plan: "PRO" | "MAX";
+            months: number;
+            /** @enum {string} */
+            kind: "LINK" | "DIRECT";
+            /** @enum {string} */
+            state: "UNCLAIMED" | "ACTIVE" | "ENDED" | "EXPIRED" | "REVOKED";
+            message: string | null;
+            campaign: string | null;
+            forEmail: string | null;
+            claimedByEmail: string | null;
+            /**
+             * @description The paid plan the person who claimed it is on now, if any
+             * @enum {string|null}
+             */
+            payingPlan: "PRO" | "MAX" | null;
+            /** Format: date-time */
+            claimBy: string | null;
+            /** Format: date-time */
+            claimedAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreatedGiftLinks: {
+            links: {
+                id: string;
+                url: string;
+            }[];
+        };
+        CreateGiftLinksBody: {
+            /** @enum {string} */
+            plan: "PRO" | "MAX";
+            months: number;
+            count: number;
+            /**
+             * Format: email
+             * @description Locks a single link to this email
+             */
+            forEmail: string | null;
+            message: string | null;
+            campaign: string | null;
+            /**
+             * Format: date
+             * @description Last day a link can be claimed. Defaults to 12 months
+             */
+            claimBy: string | null;
+        };
+        GivenGift: {
+            email: string;
+            /** @enum {string} */
+            plan: "PRO" | "MAX";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        GiveGiftBody: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            plan: "PRO" | "MAX";
+            months: number;
+            message: string | null;
+            campaign: string | null;
         };
     };
     responses: never;

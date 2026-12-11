@@ -19,6 +19,7 @@ const ADMIN_NAV = [
   { label: 'Overview', href: '/admin' },
   { label: 'Releases', href: '/admin/releases' },
   { label: 'Benchmarks', href: '/admin/benchmarks' },
+  { label: 'Gifts', href: '/admin/gifts' },
   { label: 'API tokens', href: '/admin/tokens' },
 ] as const
 
