@@ -61,10 +61,17 @@ type Plan = AdminGift['plan']
 
 const STATE_LABELS: Record<GiftState, string> = {
   UNCLAIMED: 'Not claimed',
+  FULL: 'All claimed',
   ACTIVE: 'In use',
   ENDED: 'Ended',
   EXPIRED: 'Expired',
   REVOKED: 'Cancelled',
+}
+
+const KIND_LABELS: Record<AdminGift['kind'], string> = {
+  LINK: 'Link',
+  SHARED_CLAIM: 'From a shared link',
+  DIRECT: 'Given directly',
 }
 
 const MONTH_OPTIONS = Array.from({ length: 24 }, (_, index) => index + 1)
@@ -285,6 +292,7 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
   const createMutation = useAccountMutation('post', '/v1/admin/gifts/links')
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState(1)
+  const [maxClaims, setMaxClaims] = useState(1)
   const [forEmail, setForEmail] = useState('')
   const [plan, setPlan] = useState<Plan>('PRO')
   const [months, setMonths] = useState(1)
@@ -293,11 +301,14 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
   const [claimBy, setClaimBy] = useState(defaultClaimBy)
   const [links, setLinks] = useState<{ id: string; url: string }[] | null>(null)
 
+  const singlePerson = count === 1 && maxClaims === 1
+
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen)
     if (nextOpen) return
 
     setCount(1)
+    setMaxClaims(1)
     setForEmail('')
     setPlan('PRO')
     setMonths(1)
@@ -316,7 +327,8 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
           plan,
           months,
           count,
-          forEmail: count === 1 && forEmail.trim() ? forEmail.trim() : null,
+          maxClaims,
+          forEmail: singlePerson && forEmail.trim() ? forEmail.trim() : null,
           message: message.trim() || null,
           campaign: campaign.trim() || null,
           claimBy: claimBy.toLocaleDateString('en-CA'),
@@ -351,7 +363,7 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
             <DialogHeader>
               <DialogTitle>Create gift</DialogTitle>
               <DialogDescription>
-                Each link can be claimed by one account.
+                One link per person, or one link many people can claim.
               </DialogDescription>
             </DialogHeader>
 
@@ -364,20 +376,23 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
                   required
                   min={1}
                   max={1000}
+                  disabled={maxClaims > 1}
                   value={count}
                   onChange={(event) => setCount(Number(event.target.value))}
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="gift-email">Only for this email</Label>
+                <Label htmlFor="gift-max-claims">People who can claim</Label>
                 <Input
-                  id="gift-email"
-                  type="email"
-                  placeholder={count === 1 ? 'Optional' : 'Only for 1 link'}
-                  disabled={count !== 1}
-                  value={count === 1 ? forEmail : ''}
-                  onChange={(event) => setForEmail(event.target.value)}
+                  id="gift-max-claims"
+                  type="number"
+                  required
+                  min={1}
+                  max={100000}
+                  disabled={count > 1}
+                  value={maxClaims}
+                  onChange={(event) => setMaxClaims(Number(event.target.value))}
                 />
               </div>
 
@@ -415,6 +430,18 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="gift-email">Only for this email</Label>
+              <Input
+                id="gift-email"
+                type="email"
+                placeholder={singlePerson ? 'Optional' : 'Only for one person'}
+                disabled={!singlePerson}
+                value={singlePerson ? forEmail : ''}
+                onChange={(event) => setForEmail(event.target.value)}
+              />
             </div>
 
             <div className="grid gap-2">
@@ -553,8 +580,7 @@ const columns: ColumnDef<AdminGift>[] = [
             {describeGift(gift.plan, gift.months)}
           </span>
           <span className="text-muted-foreground text-xs">
-            {gift.kind === 'LINK' ? 'Link' : 'Given directly'}, created{' '}
-            {formatDate(gift.createdAt)}
+            {KIND_LABELS[gift.kind]}, created {formatDate(gift.createdAt)}
           </span>
           {gift.message && (
             <span
@@ -576,14 +602,26 @@ const columns: ColumnDef<AdminGift>[] = [
       header: 'email',
       className: 'max-w-64 min-w-32 whitespace-normal wrap-anywhere',
     },
-    cell: ({ row }) =>
-      row.original.claimedByEmail ?? (
+    cell: ({ row }) => {
+      const gift = row.original
+
+      if (gift.claimedByEmail) return gift.claimedByEmail
+
+      if (gift.maxClaims > 1) {
+        return (
+          <span className="text-muted-foreground tabular-nums">
+            {gift.claimCount.toLocaleString()} of{' '}
+            {gift.maxClaims.toLocaleString()} claimed
+          </span>
+        )
+      }
+
+      return (
         <span className="text-muted-foreground">
-          {row.original.forEmail
-            ? `Only ${row.original.forEmail}`
-            : 'Anyone with the link'}
+          {gift.forEmail ? `Only ${gift.forEmail}` : 'Anyone with the link'}
         </span>
-      ),
+      )
+    },
   },
   {
     id: 'campaign',
