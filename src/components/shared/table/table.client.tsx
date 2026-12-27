@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import {
+  Column,
   ColumnDef,
   ColumnFiltersState,
   SortingState,
@@ -28,6 +29,11 @@ import * as React from 'react'
 import { ClientDataTablePagination } from './table-pagination.client'
 import { DataTableViewOptions } from './table-view-options'
 
+function columnClassName<TData>(column: Column<TData, unknown>) {
+  return (column.columnDef.meta as { className?: string } | undefined)
+    ?.className
+}
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
@@ -38,6 +44,7 @@ interface DataTableProps<TData, TValue> {
   tableWrapperClassName?: string
   paginationClassName?: string
   searchInputClassName?: string
+  toolbar?: React.ReactNode
 }
 
 export function ClientDataTable<TData, TValue>({
@@ -50,6 +57,7 @@ export function ClientDataTable<TData, TValue>({
   tableWrapperClassName,
   paginationClassName,
   searchInputClassName,
+  toolbar,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = React.useState('')
@@ -109,6 +117,8 @@ export function ClientDataTable<TData, TValue>({
           className={cn('max-w-sm', searchInputClassName)}
         />
 
+        {toolbar}
+
         <DataTableViewOptions table={table} />
       </div>
 
@@ -124,7 +134,10 @@ export function ClientDataTable<TData, TValue>({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
+                    <TableHead
+                      key={header.id}
+                      className={columnClassName(header.column)}
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -144,7 +157,10 @@ export function ClientDataTable<TData, TValue>({
                     data-state={row.getIsSelected() && 'selected'}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
+                      <TableCell
+                        key={cell.id}
+                        className={columnClassName(cell.column)}
+                      >
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()

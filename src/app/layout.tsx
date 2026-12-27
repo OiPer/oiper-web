@@ -93,11 +93,21 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: PropsWithChildren) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="[scrollbar-gutter:stable]"
+      suppressHydrationWarning
+    >
       <head>
         <DetectOSScript />
       </head>
-      <body className={cn('antialiased', inter.variable, firaCode.variable)}>
+      <body
+        className={cn(
+          'antialiased [&[data-scroll-locked]]:mr-0!',
+          inter.variable,
+          firaCode.variable
+        )}
+      >
         <JsonLd
           data={{
             '@graph': [
