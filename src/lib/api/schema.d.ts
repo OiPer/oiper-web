@@ -15491,10 +15491,17 @@ export interface components {
             /** @enum {string} */
             plan: "PRO" | "MAX";
             months: number;
+            /**
+             * @description SHARED_CLAIM is one person's claim of a shared link
+             * @enum {string}
+             */
+            kind: "LINK" | "SHARED_CLAIM" | "DIRECT";
             /** @enum {string} */
-            kind: "LINK" | "DIRECT";
-            /** @enum {string} */
-            state: "UNCLAIMED" | "ACTIVE" | "ENDED" | "EXPIRED" | "REVOKED";
+            state: "UNCLAIMED" | "FULL" | "ACTIVE" | "ENDED" | "EXPIRED" | "REVOKED";
+            /** @description How many people can claim it */
+            maxClaims: number;
+            /** @description How many people claimed it */
+            claimCount: number;
             message: string | null;
             campaign: string | null;
             forEmail: string | null;
@@ -15526,6 +15533,11 @@ export interface components {
             plan: "PRO" | "MAX";
             months: number;
             count: number;
+            /**
+             * @description How many people can claim the link
+             * @default 1
+             */
+            maxClaims: number;
             /** @description Locks a single link to this email */
             forEmail: string | null;
             message: string | null;
