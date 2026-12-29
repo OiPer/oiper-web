@@ -30,19 +30,19 @@ const GIFT_CODE_KEY = 'oiper:gift-code'
 const GIFT_PATH = '/gift'
 
 function readGiftCode(): string | null {
-  const fromHash = decodeURIComponent(window.location.hash.slice(1)).trim()
+  const url = new URL(window.location.href)
+  const fromQuery = url.searchParams.get('code')?.trim()
+  const fromHash = decodeURIComponent(url.hash.slice(1)).trim()
+  const fromUrl = fromQuery || fromHash
 
-  if (fromHash) {
+  if (fromUrl) {
     try {
-      sessionStorage.setItem(GIFT_CODE_KEY, fromHash)
+      sessionStorage.setItem(GIFT_CODE_KEY, fromUrl)
     } catch {}
 
-    window.history.replaceState(
-      null,
-      '',
-      window.location.pathname + window.location.search
-    )
-    return fromHash
+    url.searchParams.delete('code')
+    window.history.replaceState(null, '', url.pathname + url.search)
+    return fromUrl
   }
 
   try {

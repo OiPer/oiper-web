@@ -58,6 +58,7 @@ import { toast } from 'sonner'
 type AdminGift = components['schemas']['AdminGift']
 type GiftState = AdminGift['state']
 type Plan = AdminGift['plan']
+type CreatedLink = components['schemas']['CreatedGiftLinks']['links'][number]
 
 const STATE_LABELS: Record<GiftState, string> = {
   UNCLAIMED: 'Not claimed',
@@ -160,8 +161,11 @@ async function copyText(text: string, success: string) {
   }
 }
 
-function downloadLinks(links: { id: string; url: string }[], name: string) {
-  const csv = ['id,link', ...links.map((link) => `${link.id},${link.url}`)]
+function downloadLinks(links: CreatedLink[], name: string) {
+  const csv = [
+    'id,code,link',
+    ...links.map((link) => `${link.id},${link.code},${link.url}`),
+  ]
   const url = URL.createObjectURL(
     new Blob([csv.join('\n')], { type: 'text/csv' })
   )
@@ -216,7 +220,7 @@ function DatePicker(props: {
 }
 
 function CreatedLinks(props: {
-  links: { id: string; url: string }[]
+  links: CreatedLink[]
   campaign: string
   onDone: () => void
 }) {
@@ -235,21 +239,42 @@ function CreatedLinks(props: {
       </DialogHeader>
 
       {single ? (
-        <div className="flex items-center gap-2">
-          <Input
-            readOnly
-            value={urls}
-            className="font-mono text-xs"
-            onFocus={(event) => event.target.select()}
-          />
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Copy link"
-            onClick={() => copyText(urls, 'Link copied')}
-          >
-            <Copy />
-          </Button>
+        <div className="grid gap-3">
+          <div className="flex items-center gap-2">
+            <Input
+              readOnly
+              aria-label="Link"
+              value={urls}
+              className="font-mono text-xs"
+              onFocus={(event) => event.target.select()}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Copy link"
+              onClick={() => copyText(urls, 'Link copied')}
+            >
+              <Copy />
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Input
+              readOnly
+              aria-label="Gift code"
+              value={props.links[0].code}
+              className="font-mono text-xs"
+              onFocus={(event) => event.target.select()}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Copy gift code"
+              onClick={() => copyText(props.links[0].code, 'Code copied')}
+            >
+              <Copy />
+            </Button>
+          </div>
         </div>
       ) : (
         <Textarea
@@ -299,7 +324,7 @@ function CreateGiftDialog(props: { campaigns: string[] }) {
   const [message, setMessage] = useState('')
   const [campaign, setCampaign] = useState('')
   const [claimBy, setClaimBy] = useState(defaultClaimBy)
-  const [links, setLinks] = useState<{ id: string; url: string }[] | null>(null)
+  const [links, setLinks] = useState<CreatedLink[] | null>(null)
 
   const singlePerson = count === 1 && maxClaims === 1
 
