@@ -15525,6 +15525,7 @@ export interface components {
         CreatedGiftLinks: {
             links: {
                 id: string;
+                code: string;
                 url: string;
             }[];
         };
